@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}My Assignments{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-tasks"></i> My Assignments</h2>
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Assignment</th>
+                    <th>Due Date</th>
+                    <th>Max Marks</th>
+                    <th>Status</th>
+                    <th>Marks / Feedback</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for assignment in assignments %}
+                <tr>
+                    <td>{{ assignment.course.name }}</td>
+                    <td>{{ assignment.title }}</td>
+                    <td>{{ assignment.due_date|date:"M d, Y" }}</td>
+                    <td>{{ assignment.max_marks }}</td>
+                    {% if assignment.id in submitted_ids %}
+                        <td><span class="badge bg-success"><i class="fas fa-check"></i> Submitted</span></td>
+                        <td>
+                            {% with sub=submissions_map|default_if_none:None %}{% endwith %}
+                            {% for sid, sub in submissions_map.items %}
+                                {% if sid == assignment.id %}
+                                    {% if sub.marks_obtained is not None %}
+                                        <strong>{{ sub.marks_obtained }} / {{ assignment.max_marks }}</strong>
+                                        {% if sub.feedback %}
+                                            <br><small class="text-muted">{{ sub.feedback|truncatechars:60 }}</small>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-warning"><i class="fas fa-hourglass-half"></i> Pending grading</span>
+                                    {% endif %}
+                                {% endif %}
+                            {% endfor %}
+                        </td>
+                        <td><i class="fas fa-check-circle text-success"></i> Done</td>
+                    {% else %}
+                        <td><span class="badge bg-warning text-dark"><i class="fas fa-clock"></i> Pending</span></td>
+                        <td>-</td>
+                        <td>
+                            <a href="{% url 'student_submit_assignment' assignment.id %}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-upload"></i> Submit
+                            </a>
+                        </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-3">
+                        No assignments available. Enroll and pay for a course to see assignments.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

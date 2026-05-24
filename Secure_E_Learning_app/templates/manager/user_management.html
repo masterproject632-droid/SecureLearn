@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}User Management{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-users-cog"></i> User Management</h2>
+<p class="text-muted">UC-A7 — Manage student and trainer accounts.</p>
+
+<!-- Stats row -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="dashboard-stat stat-primary">
+            <h3>{{ total_students }}</h3>
+            <p class="mb-0"><i class="fas fa-user-graduate"></i> Total Students</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-stat stat-success">
+            <h3>{{ total_trainers }}</h3>
+            <p class="mb-0"><i class="fas fa-chalkboard-teacher"></i> Total Trainers</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-stat stat-info">
+            <h3>{{ active_users }}</h3>
+            <p class="mb-0"><i class="fas fa-user-check"></i> Active Users</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-stat stat-warning">
+            <h3>{{ inactive_users }}</h3>
+            <p class="mb-0"><i class="fas fa-user-times"></i> Inactive Users</p>
+        </div>
+    </div>
+</div>
+
+<!-- Filter / Search bar -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" name="q" class="form-control"
+                           placeholder="Search by name, username or email"
+                           value="{{ search_query }}">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="role" class="form-select">
+                    <option value="">All Roles</option>
+                    <option value="student" {% if role_filter == 'student' %}selected{% endif %}>Students</option>
+                    <option value="trainer" {% if role_filter == 'trainer' %}selected{% endif %}>Trainers</option>
+                    <option value="manager" {% if role_filter == 'manager' %}selected{% endif %}>Managers</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-filter"></i> Filter
+                </button>
+            </div>
+            <div class="col-md-2">
+                <a href="{% url 'manager_user_management' %}" class="btn btn-outline-secondary w-100">
+                    <i class="fas fa-times"></i> Clear
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- User table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between">
+        <h5 class="mb-0"><i class="fas fa-list"></i> User Accounts</h5>
+        <span class="badge bg-secondary">{{ users|length }} result(s)</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Username</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Joined</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr {% if not u.is_active %}class="table-secondary"{% endif %}>
+                        <td>{{ u.id }}</td>
+                        <td><strong>{{ u.username }}</strong></td>
+                        <td>{{ u.get_full_name|default:"-" }}</td>
+                        <td>{{ u.email }}</td>
+                        <td>
+                            {% if u.user_type == 'student' %}
+                                <span class="badge bg-primary">Student</span>
+                            {% elif u.user_type == 'trainer' %}
+                                <span class="badge bg-success">Trainer</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Manager</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ u.date_joined|date:"M d, Y" }}</td>
+                        <td>
+                            {% if u.is_active %}
+                                <span class="badge bg-success"><i class="fas fa-check"></i> Active</span>
+                            {% else %}
+                                <span class="badge bg-danger"><i class="fas fa-ban"></i> Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'manager_toggle_user' u.id %}"
+                                  onsubmit="return confirm('Are you sure you want to {% if u.is_active %}deactivate{% else %}activate{% endif %} this user?');">
+                                {% csrf_token %}
+                                {% if u.is_active %}
+                                    <button type="submit" class="btn btn-sm btn-warning">
+                                        <i class="fas fa-user-slash"></i> Deactivate
+                                    </button>
+                                {% else %}
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        <i class="fas fa-user-check"></i> Activate
+                                    </button>
+                                {% endif %}
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">No users found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+{% block title %}Platform Reports{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2><i class="fas fa-chart-bar"></i> Platform Reports</h2>
+        <p class="text-muted mb-0">UC-A6 — Comprehensive platform summary report.
+            Generated: <strong>{{ report_generated_at|date:"F j, Y H:i" }}</strong>
+        </p>
+    </div>
+    <button onclick="window.print()" class="btn btn-outline-secondary">
+        <i class="fas fa-print"></i> Print Report
+    </button>
+</div>
+
+<!-- Revenue Summary -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="dashboard-stat stat-success">
+            <h3>SAR {{ total_revenue|floatformat:0 }}</h3>
+            <p class="mb-0"><i class="fas fa-money-bill-wave"></i> Total Revenue</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-stat stat-warning">
+            <h3>SAR {{ pending_revenue|floatformat:0 }}</h3>
+            <p class="mb-0"><i class="fas fa-hourglass-half"></i> Pending Revenue</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-stat stat-primary">
+            <h3>{{ active_enrollments }}</h3>
+            <p class="mb-0"><i class="fas fa-users"></i> Active Enrollments</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-stat stat-info">
+            <h3>{{ completed_enrollments }}</h3>
+            <p class="mb-0"><i class="fas fa-check-circle"></i> Completions</p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- User Statistics -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header"><h5><i class="fas fa-users"></i> User Statistics</h5></div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td><i class="fas fa-user-graduate text-primary"></i> Total Students</td>
+                        <td class="text-end"><strong>{{ total_students }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-user-check text-success"></i> Active Students</td>
+                        <td class="text-end"><strong>{{ active_students }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-chalkboard-teacher text-info"></i> Total Trainers</td>
+                        <td class="text-end"><strong>{{ total_trainers }}</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Statistics -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header"><h5><i class="fas fa-book"></i> Course Statistics</h5></div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td><i class="fas fa-book text-primary"></i> Total Courses</td>
+                        <td class="text-end"><strong>{{ total_courses }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-toggle-on text-success"></i> Active Courses</td>
+                        <td class="text-end"><strong>{{ active_courses }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-tasks text-info"></i> Total Assignments</td>
+                        <td class="text-end"><strong>{{ total_assignments }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-file-upload text-warning"></i> Total Submissions</td>
+                        <td class="text-end"><strong>{{ total_submissions }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-check-double text-success"></i> Graded Submissions</td>
+                        <td class="text-end"><strong>{{ graded_submissions }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-star text-warning"></i> Avg Platform Rating</td>
+                        <td class="text-end"><strong>{{ avg_platform_rating }} / 5.0</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enrollment Breakdown -->
+<div class="card mb-4">
+    <div class="card-header"><h5><i class="fas fa-graduation-cap"></i> Enrollment Breakdown</h5></div>
+    <div class="card-body">
+        <div class="row text-center">
+            <div class="col-md-3">
+                <div class="border rounded p-3">
+                    <h2 class="text-secondary">{{ total_enrollments }}</h2>
+                    <p class="mb-0">Total</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="border rounded p-3">
+                    <h2 class="text-warning">{{ pending_enrollments }}</h2>
+                    <p class="mb-0">Pending Payment</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="border rounded p-3">
+                    <h2 class="text-success">{{ active_enrollments }}</h2>
+                    <p class="mb-0">Active</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="border rounded p-3">
+                    <h2 class="text-info">{{ completed_enrollments }}</h2>
+                    <p class="mb-0">Completed</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Top Courses -->
+<div class="card mb-4">
+    <div class="card-header"><h5><i class="fas fa-trophy"></i> Top Courses by Enrollment</h5></div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Course Name</th>
+                    <th>Difficulty</th>
+                    <th>Active Students</th>
+                    <th>Revenue (SAR)</th>
+                    <th>Trainer</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in top_courses %}
+                <tr>
+                    <td>
+                        {% if forloop.counter == 1 %}<i class="fas fa-trophy text-warning"></i>
+                        {% elif forloop.counter == 2 %}<i class="fas fa-medal text-secondary"></i>
+                        {% elif forloop.counter == 3 %}<i class="fas fa-award text-danger"></i>
+                        {% else %}{{ forloop.counter }}
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ course.name }}</strong></td>
+                    <td><span class="badge bg-info">{{ course.get_difficulty_level_display }}</span></td>
+                    <td>{{ course.enrollment_count }}</td>
+                    <td>{{ course.revenue|default:"0"|floatformat:0 }}</td>
+                    <td>{{ course.trainer.get_full_name|default:"Not Assigned" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted">No course data available.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Payment Method Breakdown -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header"><h5><i class="fas fa-credit-card"></i> Payment Methods</h5></div>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr><th>Method</th><th>Count</th><th>Total (SAR)</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for pm in payment_methods %}
+                        <tr>
+                            <td>{{ pm.payment_method|title }}</td>
+                            <td>{{ pm.count }}</td>
+                            <td>{{ pm.total|floatformat:0 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-center text-muted">No payments yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Security Events -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header"><h5><i class="fas fa-shield-alt text-danger"></i> Recent Security Events</h5></div>
+            <div class="card-body">
+                {% if recent_security_events %}
+                <ul class="list-group list-group-flush">
+                    {% for event in recent_security_events %}
+                    <li class="list-group-item list-group-item-danger py-2">
+                        <small><strong>{{ event.timestamp|date:"M d H:i" }}</strong>
+                        — {{ event.description|truncatechars:80 }}</small>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <div class="mt-2">
+                    <a href="{% url 'manager_audit_logs' %}" class="btn btn-outline-danger btn-sm">
+                        <i class="fas fa-list"></i> View Full Audit Log
+                    </a>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">
+                    <i class="fas fa-check-circle text-success fa-2x mb-2 d-block"></i>
+                    No security events detected.
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

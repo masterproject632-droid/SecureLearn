@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Instructor Dashboard{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-chalkboard-teacher"></i> Instructor Dashboard</h2>
+<div class="row">
+    <div class="col-md-6">
+        <div class="dashboard-stat stat-primary">
+            <h3>{{ courses.count }}</h3>
+            <p class="mb-0"><i class="fas fa-book"></i> My Courses</p>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="dashboard-stat stat-success">
+            <h3>{{ total_students }}</h3>
+            <p class="mb-0"><i class="fas fa-users"></i> Total Students</p>
+        </div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-header"><h5>My Courses</h5></div>
+    <div class="card-body">
+        <table class="table">
+            <thead>
+                <tr><th>Course Name</th><th>Duration</th><th>Students</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                <tr>
+                    <td>{{ course.name }}</td>
+                    <td>{{ course.duration_weeks }} weeks</td>
+                    <td>{{ course.enrollments.count }}</td>
+                    <td>
+                        <a href="{% url 'trainer_view_students' %}" class="btn btn-sm btn-primary">View Students</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="mt-3">
+            <a href="{% url 'trainer_create_assignment' %}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Create Assignment
+            </a>
+            <a href="{% url 'trainer_mark_attendance' %}" class="btn btn-info">
+                <i class="fas fa-clipboard-check"></i> Mark Attendance
+            </a>
+            <a href="{% url 'trainer_class_performance' %}" class="btn btn-warning">
+                <i class="fas fa-chart-line"></i> Class Performance
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

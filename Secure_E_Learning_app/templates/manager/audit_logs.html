@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Audit Logs - Manager{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-shield-alt"></i> Security Audit Logs</h5>
+                <span class="badge bg-secondary">Last 200 records</span>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">
+                    This log records all security-relevant events in the platform (MUC-08: Comprehensive Audit Logging).
+                </p>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover table-sm">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>Timestamp</th>
+                                <th>User</th>
+                                <th>Action</th>
+                                <th>IP Address</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs %}
+                            <tr {% if log.action == 'access_denied' %}class="table-danger"{% elif log.action == 'payment' %}class="table-info"{% endif %}>
+                                <td>{{ log.id }}</td>
+                                <td class="text-nowrap">{{ log.timestamp|date:"Y-m-d H:i:s" }}</td>
+                                <td>{{ log.user.username|default:"Anonymous" }}</td>
+                                <td>
+                                    {% if log.action == 'access_denied' %}
+                                        <span class="badge bg-danger">{{ log.get_action_display }}</span>
+                                    {% elif log.action == 'login' %}
+                                        <span class="badge bg-success">{{ log.get_action_display }}</span>
+                                    {% elif log.action == 'payment' %}
+                                        <span class="badge bg-primary">{{ log.get_action_display }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ log.get_action_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ log.ip_address|default:"-" }}</td>
+                                <td>{{ log.description }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">No audit logs found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

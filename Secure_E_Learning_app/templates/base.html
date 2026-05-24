@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %} Secure E-Learning Website{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4e73df;
+            --secondary-color: #858796;
+            --success-color: #1cc88a;
+            --info-color: #36b9cc;
+            --warning-color: #f6c23e;
+            --danger-color: #e74a3b;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fc;
+        }
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), #224abe);
+            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+            margin-bottom: 1.5rem;
+        }
+        .card-header {
+            background-color: #f8f9fc;
+            border-bottom: 1px solid #e3e6f0;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        .btn-primary:hover {
+            background-color: #2e59d9;
+            border-color: #2653d4;
+        }
+        .dashboard-stat {
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+            margin-bottom: 20px;
+        }
+        .stat-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .stat-success { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .stat-info { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .stat-warning { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        footer {
+            background-color: #343a40;
+            color: white;
+            padding: 20px 0;
+            margin-top: 50px;
+        }
+        .alert {
+            border-radius: 8px;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="fas fa-graduation-cap"></i> Secure E-Learning Website
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    {% if user.is_authenticated %}
+                        {% if user.user_type == 'student' %}
+                            <li class="nav-item"><a class="nav-link" href="{% url 'student_dashboard' %}">Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{% url 'student_view_courses' %}">My Courses</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{% url 'student_view_assignments' %}">Assignments</a></li>
+                        {% elif user.user_type == 'trainer' %}
+                            <li class="nav-item"><a class="nav-link" href="{% url 'trainer_dashboard' %}">Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{% url 'trainer_view_students' %}">Students</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{% url 'trainer_manage_assignments' %}">Assignments</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{% url 'trainer_class_performance' %}"><i class="fas fa-chart-line"></i> Performance</a></li>
+                        {% elif user.user_type == 'manager' %}
+                            <li class="nav-item"><a class="nav-link" href="{% url 'manager_dashboard' %}">Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{% url 'manager_manage_courses' %}">Courses</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{% url 'manager_user_management' %}"><i class="fas fa-users-cog"></i> Users</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{% url 'manager_generate_reports' %}"><i class="fas fa-chart-bar"></i> Reports</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{% url 'manager_audit_logs' %}"><i class="fas fa-shield-alt"></i> Audit Logs</a></li>
+                        {% endif %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user"></i> {{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Login</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'student_register' %}">Student Register</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'trainer_register' %}">Instructor Register</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mt-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="text-center">
+        <div class="container">
+            <p>&copy; 2026 Secure E-Learning Website. Secure Software Development - Course Group Project.</p>
+            <p style="font-size:0.85rem; margin-bottom:6px;">
+                Author 1: Toqa Al-Hiji | Author 2: Eman Abdullah M. Alghamdi | Co-Author 3: Ahmed Alnazer
+            </p>
+            <p class="mb-0" style="font-size:0.8rem;">
+                <a href="{% url 'screenshot_guide' %}" class="text-warning text-decoration-none me-3">
+                    <i class="fas fa-camera"></i> Phase 3 Screenshot Guide
+                </a>
+                <a href="{% url 'system_testing' %}" class="text-info text-decoration-none">
+                    <i class="fas fa-flask"></i> System Testing
+                </a>
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

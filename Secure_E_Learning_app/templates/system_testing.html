@@ -1,0 +1,587 @@
+{% extends 'base.html' %}
+{% block title %}System Testing — Secure E-Learning Platform{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Page layout ─────────────────────────────────────────── */
+    .section-header {
+        background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        margin: 2.5rem 0 1.2rem;
+    }
+    .section-header h5 { margin: 0; font-weight: 700; }
+
+    /* ── Summary stat tiles ──────────────────────────────────── */
+    .stat-tile {
+        border-radius: 10px;
+        padding: 18px 22px;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+    .stat-tile .st-num  { font-size: 2.2rem; font-weight: 800; line-height: 1; }
+    .stat-tile .st-lbl  { font-size: 0.82rem; opacity: .88; }
+    .tile-blue   { background: linear-gradient(135deg,#667eea,#764ba2); }
+    .tile-green  { background: linear-gradient(135deg,#11998e,#38ef7d); }
+    .tile-orange { background: linear-gradient(135deg,#f7971e,#ffd200); }
+    .tile-red    { background: linear-gradient(135deg,#e74a3b,#c0392b); }
+    .tile-teal   { background: linear-gradient(135deg,#36b9cc,#1a8fa3); }
+
+    /* ── Test-class accordion ────────────────────────────────── */
+    .tc-class-card { border-left: 5px solid #4e73df; border-radius: 0 8px 8px 0; }
+    .tc-class-card.cls-1 { border-left-color: #4e73df; }
+    .tc-class-card.cls-2 { border-left-color: #e74a3b; }
+    .tc-class-card.cls-3 { border-left-color: #1cc88a; }
+    .tc-class-card.cls-4 { border-left-color: #f6c23e; }
+    .tc-class-card.cls-5 { border-left-color: #36b9cc; }
+    .tc-badge {
+        font-size: .72rem;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-family: 'Courier New', monospace;
+        background: #e3e6f0;
+        color: #4e73df;
+    }
+
+    /* ── Test-case rows ──────────────────────────────────────── */
+    .tc-row td { vertical-align: middle; font-size: .84rem; }
+    .tc-id { font-family: 'Courier New', monospace; font-weight: 700; white-space: nowrap; color: #224abe; }
+    .badge-pass { background: #1cc88a; color: white; }
+    .badge-fail { background: #e74a3b; color: white; }
+    .badge-unk  { background: #858796; color: white; }
+    .attack-chip {
+        display: inline-block;
+        background: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffc107;
+        border-radius: 4px;
+        padding: 1px 6px;
+        font-size: .75rem;
+        font-family: 'Courier New', monospace;
+    }
+
+    /* ── Terminal output block ───────────────────────────────── */
+    .terminal {
+        background: #1e1e1e;
+        color: #d4d4d4;
+        font-family: 'Courier New', monospace;
+        font-size: .8rem;
+        padding: 18px;
+        border-radius: 8px;
+        white-space: pre-wrap;
+        line-height: 1.75;
+        max-height: 520px;
+        overflow-y: auto;
+    }
+    .t-ok      { color: #4ec9b0; }
+    .t-fail    { color: #f44747; }
+    .t-summary { color: #dcdcaa; font-weight: bold; }
+    .t-pass    { color: #4ec9b0; font-weight: bold; font-size: .95rem; }
+
+    /* ── Tool pill badges ────────────────────────────────────── */
+    .tool-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #f0f4ff;
+        border: 1px solid #c5d0f7;
+        border-radius: 8px;
+        padding: 10px 16px;
+        margin: 6px 6px 6px 0;
+    }
+    .tool-pill i { font-size: 1.2rem; color: #4e73df; }
+    .tool-pill strong { font-size: .88rem; }
+    .tool-pill span   { font-size: .78rem; color: #555; }
+
+    /* ── Mapping table ───────────────────────────────────────── */
+    .map-table th { background: #4e73df; color: white; font-size: .82rem; }
+    .map-table td { font-size: .83rem; vertical-align: middle; }
+
+    /* ── Flow steps ──────────────────────────────────────────── */
+    .flow-step {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 10px 0;
+        border-bottom: 1px solid #e3e6f0;
+    }
+    .flow-step:last-child { border-bottom: none; }
+    .flow-num {
+        width: 32px; height: 32px;
+        border-radius: 50%;
+        background: #4e73df;
+        color: white;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: .9rem;
+        flex-shrink: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ══════════════════════════════════════════════════════════════
+     PAGE HEADER
+══════════════════════════════════════════════════════════════ -->
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h2 class="mb-1"><i class="fas fa-flask"></i> System Testing</h2>
+        <p class="text-muted mb-0">
+            Secure E-Learning Platform &mdash; SWE 545 Final Project &nbsp;|&nbsp;
+            Black-box test suite covering OWASP Top 10 and STRIDE threats
+        </p>
+    </div>
+    <a href="{% url 'screenshot_guide' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="fas fa-camera"></i> Screenshot Guide
+    </a>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     LIVE RESULT BANNER
+══════════════════════════════════════════════════════════════ -->
+{% if run_error %}
+<div class="alert alert-warning d-flex align-items-center gap-3 mb-3">
+    <i class="fas fa-exclamation-triangle fa-2x"></i>
+    <div>
+        <strong>Live test run unavailable.</strong><br>
+        <small>{{ run_error }}</small><br>
+        <small class="text-muted">The explanation and test-case table below are still fully displayed.</small>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-{% if all_passed %}success{% else %}danger{% endif %} d-flex align-items-center gap-3 mb-3">
+    <i class="fas fa-{% if all_passed %}check-circle{% else %}times-circle{% endif %} fa-2x"></i>
+    <div>
+        {% if all_passed %}
+            <strong>All {{ total }} tests passed &mdash; OK</strong><br>
+            <small>Ran in {{ duration }}&thinsp;s &nbsp;&bull;&nbsp; 0 failures &nbsp;&bull;&nbsp; 0 errors</small>
+        {% else %}
+            <strong>{{ failures }} failure(s) / {{ errors }} error(s) in {{ total }} tests</strong><br>
+            <small>Ran in {{ duration }}&thinsp;s</small>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- ══════════════════════════════════════════════════════════════
+     SUMMARY TILES
+══════════════════════════════════════════════════════════════ -->
+<div class="row g-3 mb-2">
+    <div class="col-6 col-md-3 col-lg">
+        <div class="stat-tile tile-blue">
+            <i class="fas fa-vials fa-2x"></i>
+            <div><div class="st-num">35</div><div class="st-lbl">Total Test Cases</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 col-lg">
+        <div class="stat-tile tile-green">
+            <i class="fas fa-layer-group fa-2x"></i>
+            <div><div class="st-num">5</div><div class="st-lbl">Test Classes</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 col-lg">
+        <div class="stat-tile tile-orange">
+            <i class="fas fa-shield-alt fa-2x"></i>
+            <div><div class="st-num">5</div><div class="st-lbl">OWASP Categories</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 col-lg">
+        <div class="stat-tile tile-teal">
+            <i class="fas fa-bug fa-2x"></i>
+            <div><div class="st-num">14</div><div class="st-lbl">Attack Vectors Tested</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 col-lg">
+        <div class="stat-tile tile-red">
+            <i class="fas fa-clock fa-2x"></i>
+            <div><div class="st-num">{% if duration %}{{ duration }}s{% else %}—{% endif %}</div><div class="st-lbl">Execution Time</div></div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     SECTION 1 — TESTING APPROACH
+══════════════════════════════════════════════════════════════ -->
+<div class="section-header">
+    <h5><i class="fas fa-info-circle"></i> 1. Testing Approach &amp; Strategy</h5>
+</div>
+
+<div class="row g-3 mb-2">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header"><i class="fas fa-eye-slash"></i> Black-Box Testing</div>
+            <div class="card-body">
+                <p class="mb-2" style="font-size:.88rem;">
+                    Every test interacts with the application <strong>exclusively through HTTP requests</strong>
+                    — exactly as a real user or attacker would. No internal implementation details are
+                    inspected; only the observable system response (HTTP status code, database state,
+                    redirect destination, audit-log existence) is asserted.
+                </p>
+                <ul style="font-size:.85rem;" class="mb-0">
+                    <li>Validates externally-visible security guarantees</li>
+                    <li>Resistant to internal refactoring (tests still pass after code changes that preserve behaviour)</li>
+                    <li>Mirrors real attacker perspective</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header"><i class="fas fa-database"></i> Database Isolation</div>
+            <div class="card-body">
+                <p class="mb-2" style="font-size:.88rem;">
+                    Django's <code>TestCase</code> wraps each test method in a database transaction
+                    that is <strong>rolled back automatically</strong> after the test completes.
+                    This means:
+                </p>
+                <ul style="font-size:.85rem;" class="mb-0">
+                    <li>Tests never affect each other — no shared state pollution</li>
+                    <li>The production database is never touched</li>
+                    <li>An in-memory SQLite database is spun up fresh for each run</li>
+                    <li>setUp() creates only the objects needed for that test class</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-2">
+    <div class="card-header"><i class="fas fa-route"></i> Testing Workflow</div>
+    <div class="card-body py-2">
+        <div class="flow-step">
+            <div class="flow-num">1</div>
+            <div>
+                <strong>Threat Identification</strong>
+                <div style="font-size:.84rem;color:#555;">
+                    STRIDE model applied to the three user roles (Student, Trainer, Manager) and four
+                    security-critical flows (registration, RBAC, payment, audit logging) to enumerate
+                    threats: Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service,
+                    and Elevation of Privilege.
+                </div>
+            </div>
+        </div>
+        <div class="flow-step">
+            <div class="flow-num">2</div>
+            <div>
+                <strong>Attack Vector Selection</strong>
+                <div style="font-size:.84rem;color:#555;">
+                    OWASP Top 10:2021 used as the attack-vector catalogue. Each relevant category
+                    (A01 Broken Access Control, A03 Injection, A04 Insecure Design, A07 Auth Failures,
+                    A09 Logging Failures) mapped to concrete payloads: XSS scripts, SQL-injection
+                    strings, tampered POST amounts, session-less requests.
+                </div>
+            </div>
+        </div>
+        <div class="flow-step">
+            <div class="flow-num">3</div>
+            <div>
+                <strong>Test Case Design</strong>
+                <div style="font-size:.84rem;color:#555;">
+                    Each threat/vector pair → one test method, named TC-X.Y. Each method follows the
+                    Arrange–Act–Assert pattern: build a user/course/enrollment in setUp, issue an HTTP
+                    request via the Django test Client, assert the expected HTTP status code and database
+                    post-condition.
+                </div>
+            </div>
+        </div>
+        <div class="flow-step">
+            <div class="flow-num">4</div>
+            <div>
+                <strong>Execution &amp; Verification</strong>
+                <div style="font-size:.84rem;color:#555;">
+                    <code>python manage.py test Secure_E_Learning_app --verbosity=2</code> runs all 35 cases.
+                    The runner reports each method name, its class, and "ok" or "FAIL". The final line
+                    shows total count, elapsed time, and overall status (OK / FAILED).
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     SECTION 2 — TOOLS
+══════════════════════════════════════════════════════════════ -->
+<div class="section-header">
+    <h5><i class="fas fa-tools"></i> 2. Tools Used (§7.4)</h5>
+</div>
+
+<div class="card mb-2">
+    <div class="card-body">
+        <div class="d-flex flex-wrap">
+            <div class="tool-pill">
+                <i class="fab fa-python"></i>
+                <div>
+                    <strong>Django TestCase</strong><br>
+                    <span>Unit/integration framework — HTTP simulation, DB isolation, assertion helpers</span>
+                </div>
+            </div>
+            <div class="tool-pill">
+                <i class="fas fa-globe"></i>
+                <div>
+                    <strong>Django test Client</strong><br>
+                    <span>Simulates authenticated &amp; unauthenticated GET/POST requests to all views</span>
+                </div>
+            </div>
+            <div class="tool-pill">
+                <i class="fas fa-play-circle"></i>
+                <div>
+                    <strong>Python unittest</strong><br>
+                    <span>Underlying test runner — discovery, execution, result reporting</span>
+                </div>
+            </div>
+            <div class="tool-pill">
+                <i class="fas fa-shield-alt"></i>
+                <div>
+                    <strong>OWASP Top 10:2021</strong><br>
+                    <span>Reference standard guiding selection of attack vectors for security test cases</span>
+                </div>
+            </div>
+            <div class="tool-pill">
+                <i class="fas fa-sitemap"></i>
+                <div>
+                    <strong>STRIDE Threat Model</strong><br>
+                    <span>Framework used to systematically identify threats and derive test cases</span>
+                </div>
+            </div>
+        </div>
+        <div class="mt-3 p-3 rounded" style="background:#f0f4ff;font-size:.85rem;">
+            <strong>How the tools are connected:</strong>
+            STRIDE identifies <em>what</em> could go wrong &rarr;
+            OWASP selects <em>how</em> to attack it &rarr;
+            Django test Client <em>delivers</em> the attack as an HTTP request &rarr;
+            Django TestCase <em>asserts</em> the response in an isolated database &rarr;
+            Python unittest <em>reports</em> pass/fail.
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     SECTION 3 — THREAT / OWASP MAPPING
+══════════════════════════════════════════════════════════════ -->
+<div class="section-header">
+    <h5><i class="fas fa-project-diagram"></i> 3. STRIDE &amp; OWASP Mapping</h5>
+</div>
+
+<div class="card mb-2">
+    <div class="card-body p-0">
+        <table class="table table-bordered map-table mb-0">
+            <thead>
+                <tr>
+                    <th>STRIDE Threat</th>
+                    <th>OWASP Category</th>
+                    <th>Test Class</th>
+                    <th>Attack Vectors Covered</th>
+                </tr>
+            </thead>
+            <tbody style="font-size:.83rem;">
+                <tr>
+                    <td><strong>Spoofing</strong></td>
+                    <td>A07 Identification &amp; Auth Failures</td>
+                    <td><code>UserRegistrationTests</code></td>
+                    <td>Duplicate username/email, password mismatch</td>
+                </tr>
+                <tr>
+                    <td><strong>Tampering</strong></td>
+                    <td>A03 Injection (XSS, SQLi)</td>
+                    <td><code>InputValidationTests</code>, <code>UserRegistrationTests</code></td>
+                    <td><code>&lt;script&gt;</code> tags, <code>javascript:</code> URIs, <code>&lt;iframe&gt;</code>, SQL strings, numeric names</td>
+                </tr>
+                <tr>
+                    <td><strong>Tampering</strong></td>
+                    <td>A04 Insecure Design</td>
+                    <td><code>PaymentTests</code></td>
+                    <td>POST body price manipulation (TC-3.3, TC-3.4)</td>
+                </tr>
+                <tr>
+                    <td><strong>Repudiation</strong></td>
+                    <td>A09 Security Logging Failures</td>
+                    <td><code>AuditLoggingTests</code></td>
+                    <td>Login, logout, enrollment — all must write AuditLog entries</td>
+                </tr>
+                <tr>
+                    <td><strong>Information Disclosure</strong></td>
+                    <td>A01 Broken Access Control</td>
+                    <td><code>RoleBasedAccessControlTests</code></td>
+                    <td>IDOR — Student A accessing Student B's payment page (TC-2.10)</td>
+                </tr>
+                <tr>
+                    <td><strong>Elevation of Privilege</strong></td>
+                    <td>A01 Broken Access Control</td>
+                    <td><code>RoleBasedAccessControlTests</code></td>
+                    <td>Student visiting <code>/trainer/dashboard/</code> or <code>/manager/dashboard/</code></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     SECTION 4 — TEST CLASSES & CASES
+══════════════════════════════════════════════════════════════ -->
+<div class="section-header">
+    <h5><i class="fas fa-list-alt"></i> 4. Test Classes &amp; Individual Test Cases</h5>
+</div>
+
+{% for cls in test_classes %}
+<div class="card tc-class-card cls-{{ forloop.counter }} mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <span class="tc-badge me-2">{{ cls.id }}</span>
+            <strong>{{ cls.name }}</strong>
+            <span class="text-muted ms-2" style="font-size:.82rem;">{{ cls.use_case }}</span>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <span class="badge bg-primary">{{ cls.cases|length }} tests</span>
+            <span class="badge bg-secondary" style="font-size:.7rem;">OWASP: {{ cls.owasp }}</span>
+            <span class="badge bg-dark"    style="font-size:.7rem;">STRIDE: {{ cls.stride }}</span>
+        </div>
+    </div>
+    <div class="card-body pb-2 pt-2">
+        <p style="font-size:.85rem;color:#555;margin-bottom:.6rem;">{{ cls.description }}</p>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:80px;">TC ID</th>
+                        <th>Test Name</th>
+                        <th>Input / Attack</th>
+                        <th>Expected Outcome</th>
+                        <th style="width:70px;">Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for case in cls.cases %}
+                    <tr class="tc-row">
+                        <td><span class="tc-id">{{ case.id }}</span></td>
+                        <td>{{ case.name }}</td>
+                        <td><span class="attack-chip">{{ case.input }}</span></td>
+                        <td style="font-family:'Courier New',monospace;font-size:.78rem;">{{ case.expected }}</td>
+                        <td>
+                            {% if case.result == 'PASS' %}
+                                <span class="badge badge-pass"><i class="fas fa-check"></i> PASS</span>
+                            {% elif case.result == 'FAIL' %}
+                                <span class="badge badge-fail"><i class="fas fa-times"></i> FAIL</span>
+                            {% else %}
+                                <span class="badge badge-unk">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     SECTION 5 — LIVE TEST OUTPUT
+══════════════════════════════════════════════════════════════ -->
+<div class="section-header">
+    <h5><i class="fas fa-terminal"></i> 5. Live Test Execution Output</h5>
+</div>
+
+{% if run_error %}
+<div class="alert alert-warning">
+    <strong>Tests could not be run live:</strong> {{ run_error }}<br>
+    <small>To run manually: <code>python manage.py test Secure_E_Learning_app --verbosity=2</code></small>
+</div>
+{% else %}
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-terminal"></i> <code>python manage.py test Secure_E_Learning_app --verbosity=2</code></span>
+        <span class="badge bg-{% if all_passed %}success{% else %}danger{% endif %}">
+            Ran {{ total }} tests in {{ duration }}s — {% if all_passed %}OK{% else %}FAILED{% endif %}
+        </span>
+    </div>
+    <div class="card-body p-2">
+        <div class="terminal">{% for line in output_lines %}{% if ' ... ok' in line|lower or line|slice:"-2:" == 'ok' %}<span class="t-ok">{{ line }}</span>
+{% elif 'FAIL' in line or 'ERROR' in line %}<span class="t-fail">{{ line }}</span>
+{% elif line|slice:":4" == 'Ran ' %}<span class="t-summary">{{ line }}</span>
+{% elif line == 'OK' %}<span class="t-pass">{{ line }}</span>
+{% else %}{{ line }}
+{% endif %}{% endfor %}</div>
+    </div>
+</div>
+{% endif %}
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     SECTION 6 — HOW TO RUN TESTS MANUALLY
+══════════════════════════════════════════════════════════════ -->
+<div class="section-header">
+    <h5><i class="fas fa-play"></i> 6. How to Run the Test Suite Manually</h5>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body" style="font-size:.88rem;">
+        <p class="mb-2">Open a terminal in the project root directory and run:</p>
+
+        <div style="background:#1e1e1e;color:#00ff88;font-family:'Courier New',monospace;font-size:.9rem;padding:14px 18px;border-radius:6px;margin-bottom:1rem;">
+            # Run all tests with detailed per-method output<br>
+            python manage.py test Secure_E_Learning_app --verbosity=2<br><br>
+            # Run a single test class<br>
+            python manage.py test Secure_E_Learning_app.tests.UserRegistrationTests<br><br>
+            # Run a single test case<br>
+            python manage.py test Secure_E_Learning_app.tests.UserRegistrationTests.test_TC_1_6_xss_in_username_rejected
+        </div>
+
+        <p class="mb-1"><strong>Expected output format (--verbosity=2):</strong></p>
+        <div style="background:#1e1e1e;color:#d4d4d4;font-family:'Courier New',monospace;font-size:.82rem;padding:14px 18px;border-radius:6px;margin-bottom:1rem;white-space:pre;">
+test_TC_1_1_valid_registration_redirects (Secure_E_Learning_app.tests.UserRegistrationTests) ... <span style="color:#4ec9b0;">ok</span>
+test_TC_1_2_new_user_is_student (Secure_E_Learning_app.tests.UserRegistrationTests) ... <span style="color:#4ec9b0;">ok</span>
+...
+test_TC_5_3_enrollment_creates_audit_log (Secure_E_Learning_app.tests.AuditLoggingTests) ... <span style="color:#4ec9b0;">ok</span>
+
+----------------------------------------------------------------------
+<span style="color:#dcdcaa;font-weight:bold;">Ran 35 tests in 54.899s</span>
+
+<span style="color:#4ec9b0;font-weight:bold;">OK</span></div>
+
+        <table class="table table-sm table-bordered mb-0" style="font-size:.83rem;">
+            <thead class="table-dark">
+                <tr><th>Output indicator</th><th>Meaning</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code style="color:#4ec9b0;">ok</code></td><td>Test passed — the security control behaved as expected</td></tr>
+                <tr><td><code style="color:#f44747;">FAIL</code></td><td>Assertion failed — the application response did not match the expected outcome</td></tr>
+                <tr><td><code style="color:#f44747;">ERROR</code></td><td>An unexpected exception was raised inside the test method itself</td></tr>
+                <tr><td><code style="color:#dcdcaa;">Ran N tests in Xs</code></td><td>Summary line — total test count and wall-clock time</td></tr>
+                <tr><td><code style="color:#4ec9b0;">OK</code></td><td>All tests passed — zero failures, zero errors</td></tr>
+                <tr><td><code style="color:#f44747;">FAILED (failures=N)</code></td><td>One or more assertions did not hold</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     QUICK LINKS
+══════════════════════════════════════════════════════════════ -->
+<div class="card">
+    <div class="card-header"><i class="fas fa-link"></i> Related Pages</div>
+    <div class="card-body d-flex flex-wrap gap-2">
+        <a href="{% url 'screenshot_test_results' %}" class="btn btn-info text-white">
+            <i class="fas fa-vials"></i> Live Test Results (terminal output only)
+        </a>
+        <a href="{% url 'screenshot_security_settings' %}" class="btn btn-secondary">
+            <i class="fas fa-cog"></i> Security Settings
+        </a>
+        <a href="{% url 'manager_audit_logs' %}" class="btn btn-warning text-dark">
+            <i class="fas fa-shield-alt"></i> Audit Log Dashboard
+        </a>
+        <a href="{% url 'screenshot_guide' %}" class="btn btn-primary">
+            <i class="fas fa-camera"></i> Screenshot Guide
+        </a>
+    </div>
+</div>
+
+{% endblock %}

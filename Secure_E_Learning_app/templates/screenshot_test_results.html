@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Test Suite Results — Phase 3{% endblock %}
+{% block extra_css %}
+<style>
+    .test-output {
+        background: #1e1e1e;
+        color: #d4d4d4;
+        font-family: 'Courier New', monospace;
+        font-size: 0.82rem;
+        padding: 20px;
+        border-radius: 8px;
+        white-space: pre-wrap;
+        line-height: 1.7;
+        max-height: 600px;
+        overflow-y: auto;
+    }
+    .ok-line { color: #4ec9b0; }
+    .error-line { color: #f44747; }
+    .summary-line { color: #dcdcaa; font-weight: bold; }
+    .pass-line { color: #4ec9b0; font-weight: bold; font-size: 1rem; }
+    .cmd-box {
+        background: #1e1e1e;
+        color: #00ff88;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+        padding: 12px 16px;
+        border-radius: 6px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2 class="mb-1"><i class="fas fa-flask"></i> Test Suite Results — Phase 3</h2>
+<p class="text-muted mb-3">
+    Screenshots 14 &amp; 15 — §8 &amp; §9 Black Box Testing<br>
+    Command: <code>python3.12 manage.py test Secure_E_Learning_app --verbosity=2</code>
+</p>
+
+{% if error %}
+<div class="alert alert-danger">
+    <strong>Could not run tests:</strong> {{ error }}
+</div>
+{% else %}
+
+<!-- Status banner -->
+<div class="alert alert-{% if all_passed %}success{% else %}danger{% endif %} d-flex align-items-center mb-3">
+    {% if all_passed %}
+        <i class="fas fa-check-circle fa-2x me-3"></i>
+        <div>
+            <h5 class="mb-0">All {{ total }} tests passed — OK</h5>
+            <small>Ran in {{ duration }}s &nbsp;|&nbsp; 0 failures &nbsp;|&nbsp; 0 errors</small>
+        </div>
+    {% else %}
+        <i class="fas fa-times-circle fa-2x me-3"></i>
+        <div>
+            <h5 class="mb-0">{{ failures }} failure(s) / {{ errors }} error(s) in {{ total }} tests</h5>
+            <small>Ran in {{ duration }}s</small>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Test output block (Screenshots 14 & 15) -->
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between">
+        <h5 class="mb-0"><i class="fas fa-terminal"></i> Full --verbosity=2 Output</h5>
+        <span class="badge bg-{% if all_passed %}success{% else %}danger{% endif %}">
+            Ran {{ total }} tests in {{ duration }}s — {% if all_passed %}OK{% else %}FAILED{% endif %}
+        </span>
+    </div>
+    <div class="card-body p-2">
+        <div class="test-output">{% for line in output_lines %}{% if 'ok' == line|slice:"-2:"|lower or ' ... ok' in line|lower %}<span class="ok-line">{{ line }}</span>
+{% elif 'FAIL' in line or 'ERROR' in line %}<span class="error-line">{{ line }}</span>
+{% elif 'Ran ' in line %}<span class="summary-line">{{ line }}</span>
+{% elif line == 'OK' %}<span class="pass-line">{{ line }}</span>
+{% else %}{{ line }}
+{% endif %}{% endfor %}</div>
+    </div>
+</div>
+
+<!-- Per-class breakdown -->
+<div class="card">
+    <div class="card-header"><h5 class="mb-0"><i class="fas fa-list"></i> Test Classes Breakdown</h5></div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark">
+                <tr><th>Test Class</th><th>Use Case / Security Control</th><th>Tests</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for cls in test_classes %}
+                <tr>
+                    <td><code>{{ cls.name }}</code></td>
+                    <td>{{ cls.description }}</td>
+                    <td>{{ cls.count }}</td>
+                    <td>
+                        {% if cls.passed %}
+                            <span class="badge bg-success"><i class="fas fa-check"></i> Passed</span>
+                        {% else %}
+                            <span class="badge bg-danger"><i class="fas fa-times"></i> Failed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                <tr class="table-dark fw-bold">
+                    <td colspan="2">TOTAL</td>
+                    <td>{{ total }}</td>
+                    <td>
+                        {% if all_passed %}
+                            <span class="badge bg-success">ALL PASSED</span>
+                        {% else %}
+                            <span class="badge bg-danger">FAILED</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endif %}
+
+<div class="mt-3 text-muted small">
+    <i class="fas fa-info-circle"></i>
+    To run in a terminal and capture the output directly:
+    <div class="cmd-box mt-1">python3.12 manage.py test Secure_E_Learning_app --verbosity=2</div>
+</div>
+{% endblock %}

@@ -1,0 +1,441 @@
+{% extends 'base.html' %}
+{% block title %}📷 Screenshot Guide — Phase 3{% endblock %}
+
+{% block extra_css %}
+<style>
+    .screenshot-card {
+        border-left: 4px solid var(--primary-color);
+        margin-bottom: 1.5rem;
+    }
+    .screenshot-card.state-form    { border-left-color: #4e73df; }
+    .screenshot-card.state-error   { border-left-color: #e74a3b; }
+    .screenshot-card.state-success { border-left-color: #1cc88a; }
+    .screenshot-card.state-log     { border-left-color: #f6c23e; }
+    .screenshot-card.state-setting { border-left-color: #858796; }
+    .screenshot-card.state-test    { border-left-color: #36b9cc; }
+    .section-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        margin: 2rem 0 1rem;
+    }
+    .step-badge {
+        display: inline-block;
+        background: #e3e6f0;
+        color: #5a5c69;
+        border-radius: 50%;
+        width: 24px; height: 24px;
+        text-align: center;
+        font-size: 12px;
+        line-height: 24px;
+        font-weight: bold;
+        margin-right: 6px;
+    }
+    .cmd-box {
+        background: #1e1e1e;
+        color: #00ff88;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+        padding: 12px 16px;
+        border-radius: 6px;
+        margin-top: 8px;
+    }
+    .screenshot-num {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: white;
+        background: var(--primary-color);
+        border-radius: 50%;
+        width: 36px; height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 10px;
+        flex-shrink: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h2><i class="fas fa-camera"></i> Screenshot Guide — Phase 3</h2>
+        <p class="text-muted mb-0">
+            15 screenshots required by <strong>Secure E-Learning Phase 3.docx</strong>.<br>
+            Each card links directly to the target page. Follow the setup steps where shown.
+        </p>
+    </div>
+    <span class="badge bg-primary fs-6">15 screenshots</span>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+{% endif %}
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 3 — MUC-02: Input Validation & Sanitisation
+══════════════════════════════════════════════════════════ -->
+<div class="section-header">
+    <h5 class="mb-0"><i class="fas fa-shield-alt"></i> Section 3 — MUC-02: Input Validation &amp; Sanitisation</h5>
+</div>
+
+<!-- Screenshot 1 -->
+<div class="card screenshot-card state-error">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+            <span class="screenshot-num">1</span>
+            <div>
+                <h6 class="mb-0">📷 XSS Rejection — Registration Form <span class="badge bg-danger">§3.2</span></h6>
+                <small class="text-muted">Show the validation error when a &lt;script&gt; tag is entered in the First Name field.</small>
+            </div>
+        </div>
+        <a href="{% url 'screenshot_demo_xss' %}" class="btn btn-danger me-2">
+            <i class="fas fa-external-link-alt"></i> Open Page with XSS Error Already Triggered
+        </a>
+        <span class="text-muted small ms-2">Clicks directly to the error state — no manual input needed.</span>
+    </div>
+</div>
+
+<!-- Screenshot 2 -->
+<div class="card screenshot-card state-error">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+            <span class="screenshot-num">2</span>
+            <div>
+                <h6 class="mb-0">📷 Duplicate Email Rejection <span class="badge bg-danger">§3.5</span></h6>
+                <small class="text-muted">Show the error "An account with this email address already exists."</small>
+            </div>
+        </div>
+        <a href="{% url 'screenshot_demo_dup_email' %}" class="btn btn-danger me-2">
+            <i class="fas fa-external-link-alt"></i> Open Page with Duplicate Email Error Already Triggered
+        </a>
+        <span class="text-muted small ms-2">A demo account is created automatically and the form error is pre-rendered.</span>
+    </div>
+</div>
+
+<!-- Screenshot 3 -->
+<div class="card screenshot-card state-form">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+            <span class="screenshot-num">3</span>
+            <div>
+                <h6 class="mb-0">📷 Payment Form — Read-Only Fee Field <span class="badge bg-primary">§3.7</span></h6>
+                <small class="text-muted">Show the payment form with the amount field pre-populated and marked read-only.</small>
+            </div>
+        </div>
+        <div class="alert alert-warning py-2 mb-2">
+            <strong>Requires a student session.</strong>
+            {% if user.is_authenticated and user.user_type == 'student' %}
+                <span class="text-success">✓ You are logged in as a student.</span>
+            {% else %}
+                Log in as a student first, or use the setup button below.
+            {% endif %}
+        </div>
+        <a href="{% url 'screenshot_demo_payment' %}" class="btn btn-primary me-2">
+            <i class="fas fa-external-link-alt"></i> Auto-Setup &amp; Open Payment Form
+        </a>
+        <span class="text-muted small">Creates a demo enrollment if needed, then opens the payment form.</span>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 4 — MUC-11: Role-Based Access Control
+══════════════════════════════════════════════════════════ -->
+<div class="section-header">
+    <h5 class="mb-0"><i class="fas fa-user-lock"></i> Section 4 — MUC-11: Role-Based Access Control</h5>
+</div>
+
+<!-- Screenshot 4 -->
+<div class="card screenshot-card state-error">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+            <span class="screenshot-num">4</span>
+            <div>
+                <h6 class="mb-0">📷 Access Denied Redirect <span class="badge bg-danger">§4.3</span></h6>
+                <small class="text-muted">Show home page with "Access denied" message after a student visits /trainer/dashboard/.</small>
+            </div>
+        </div>
+        <div class="mb-2">
+            <span class="step-badge">1</span> Log in as a <strong>student</strong> account &nbsp;
+            <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-sm" target="_blank">Open Login</a>
+        </div>
+        <div class="mb-2">
+            <span class="step-badge">2</span> While logged in as student, visit the Trainer Dashboard URL:
+        </div>
+        <a href="{% url 'trainer_dashboard' %}" class="btn btn-danger me-2" target="_blank">
+            <i class="fas fa-external-link-alt"></i> Visit /trainer/dashboard/ (triggers Access Denied)
+        </a>
+        <span class="text-muted small">You will be redirected to home with the red "Access denied" alert — screenshot that.</span>
+    </div>
+</div>
+
+<!-- Screenshot 5 -->
+<div class="card screenshot-card state-error">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+            <span class="screenshot-num">5</span>
+            <div>
+                <h6 class="mb-0">📷 IDOR Prevention — 404 Response <span class="badge bg-danger">§4.4</span></h6>
+                <small class="text-muted">Show a 404 when a student accesses another student's payment page.</small>
+            </div>
+        </div>
+        <a href="{% url 'screenshot_demo_idor' %}" class="btn btn-danger me-2">
+            <i class="fas fa-external-link-alt"></i> Auto-Setup &amp; Trigger 404 (IDOR attempt)
+        </a>
+        <span class="text-muted small">
+            Creates two students, logs in as Student A, then opens Student B's payment URL — resulting in a 404.
+        </span>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 5 — UC-S1: User Registration
+══════════════════════════════════════════════════════════ -->
+<div class="section-header">
+    <h5 class="mb-0"><i class="fas fa-user-plus"></i> Section 5 — UC-S1: User Registration</h5>
+</div>
+
+<!-- Screenshot 6 -->
+<div class="card screenshot-card state-form">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+            <span class="screenshot-num">6</span>
+            <div>
+                <h6 class="mb-0">📷 Student Registration Form (blank) <span class="badge bg-primary">§5</span></h6>
+                <small class="text-muted">Show the blank registration form with all fields visible.</small>
+            </div>
+        </div>
+        <a href="{% url 'student_register' %}" class="btn btn-primary" target="_blank">
+            <i class="fas fa-external-link-alt"></i> Open Student Registration Form
+        </a>
+    </div>
+</div>
+
+<!-- Screenshot 7 -->
+<div class="card screenshot-card state-success">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+            <span class="screenshot-num">7</span>
+            <div>
+                <h6 class="mb-0">📷 Successful Registration — Student Dashboard <span class="badge bg-success">§5</span></h6>
+                <small class="text-muted">Show the dashboard with "Registration successful! Welcome to the platform." message.</small>
+            </div>
+        </div>
+        <div class="mb-2">
+            <span class="step-badge">1</span> Open the registration form &nbsp;
+            <a href="{% url 'student_register' %}" class="btn btn-outline-primary btn-sm" target="_blank">Open Form</a>
+        </div>
+        <div>
+            <span class="step-badge">2</span> Fill in all fields with valid data and click <strong>Register as Student</strong> — the dashboard with the success message opens automatically.
+        </div>
+    </div>
+</div>
+
+<!-- Screenshot 8 -->
+<div class="card screenshot-card state-log">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+            <span class="screenshot-num">8</span>
+            <div>
+                <h6 class="mb-0">📷 Audit Log — Registration Entry <span class="badge bg-warning text-dark">§5</span></h6>
+                <small class="text-muted">Show the audit log with a "User Registration" entry after a student has registered.</small>
+            </div>
+        </div>
+        <div class="alert alert-warning py-2 mb-2">
+            <strong>Requires manager session.</strong>
+            {% if user.is_authenticated and user.user_type == 'manager' %}
+                <span class="text-success">✓ You are logged in as manager.</span>
+            {% else %}
+                Log in as a manager account to access the audit log.
+            {% endif %}
+        </div>
+        <a href="{% url 'manager_audit_logs' %}" class="btn btn-warning text-dark" target="_blank">
+            <i class="fas fa-external-link-alt"></i> Open Audit Log Page
+        </a>
+        <span class="text-muted small ms-2">Complete Screenshot 7 first so a "register" entry is visible.</span>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 6 — UC-S4: Payment for Course Fees
+══════════════════════════════════════════════════════════ -->
+<div class="section-header">
+    <h5 class="mb-0"><i class="fas fa-credit-card"></i> Section 6 — UC-S4: Payment for Course Fees</h5>
+</div>
+
+<!-- Screenshot 9 -->
+<div class="card screenshot-card state-form">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+            <span class="screenshot-num">9</span>
+            <div>
+                <h6 class="mb-0">📷 Payment Form — Pre-populated Fee <span class="badge bg-primary">§6</span></h6>
+                <small class="text-muted">Show the payment form with amount pre-filled and read-only, plus payment method and transaction ID fields.</small>
+            </div>
+        </div>
+        <a href="{% url 'screenshot_demo_payment' %}" class="btn btn-primary me-2">
+            <i class="fas fa-external-link-alt"></i> Auto-Setup &amp; Open Payment Form
+        </a>
+        <span class="text-muted small">Same helper as Screenshot 3.</span>
+    </div>
+</div>
+
+<!-- Screenshot 10 -->
+<div class="card screenshot-card state-success">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+            <span class="screenshot-num">10</span>
+            <div>
+                <h6 class="mb-0">📷 Successful Payment — Course Access Activated <span class="badge bg-success">§6</span></h6>
+                <small class="text-muted">Show the student dashboard with the enrollment now "Active" and "Payment successful!" message.</small>
+            </div>
+        </div>
+        <div>
+            <span class="step-badge">1</span> Use the payment form from Screenshot 9 &nbsp;
+            <a href="{% url 'screenshot_demo_payment' %}" class="btn btn-outline-primary btn-sm">Open Form</a>
+        </div>
+        <div class="mt-1">
+            <span class="step-badge">2</span> Fill in <strong>Payment Method</strong>, leave Transaction ID blank (auto-generated), and click <strong>Complete Payment</strong>.
+        </div>
+        <div class="mt-1">
+            <span class="step-badge">3</span> You are redirected to the dashboard with the success banner and an "Active" badge — screenshot that.
+        </div>
+    </div>
+</div>
+
+<!-- Screenshot 11 -->
+<div class="card screenshot-card state-log">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+            <span class="screenshot-num">11</span>
+            <div>
+                <h6 class="mb-0">📷 Audit Log — Payment Entry <span class="badge bg-warning text-dark">§6</span></h6>
+                <small class="text-muted">Show the audit log with a "Payment Processed" action entry including amount, course, and method.</small>
+            </div>
+        </div>
+        <a href="{% url 'manager_audit_logs' %}" class="btn btn-warning text-dark" target="_blank">
+            <i class="fas fa-external-link-alt"></i> Open Audit Log Page
+        </a>
+        <span class="text-muted small ms-2">Complete Screenshot 10 first so a "payment" entry is visible.</span>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 7 — Supporting Security Features
+══════════════════════════════════════════════════════════ -->
+<div class="section-header">
+    <h5 class="mb-0"><i class="fas fa-cog"></i> Section 7 — Supporting Security Features</h5>
+</div>
+
+<!-- Screenshot 12 -->
+<div class="card screenshot-card state-log">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+            <span class="screenshot-num">12</span>
+            <div>
+                <h6 class="mb-0">📷 Manager Audit Log Dashboard <span class="badge bg-warning text-dark">§7.1</span></h6>
+                <small class="text-muted">Show the full audit log page with login, register, enroll, payment, and access_denied entries — access_denied rows in red.</small>
+            </div>
+        </div>
+        <a href="{% url 'manager_audit_logs' %}" class="btn btn-warning text-dark" target="_blank">
+            <i class="fas fa-external-link-alt"></i> Open Audit Log Page
+        </a>
+        <span class="text-muted small ms-2">Run Screenshots 7, 10, and 4 first to populate all action types.</span>
+    </div>
+</div>
+
+<!-- Screenshot 13 -->
+<div class="card screenshot-card state-setting">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+            <span class="screenshot-num">13</span>
+            <div>
+                <h6 class="mb-0">📷 Django Settings — Security Configuration <span class="badge bg-secondary">§7.2</span></h6>
+                <small class="text-muted">Show the security settings (SESSION_COOKIE_HTTPONLY, SameSite, X_FRAME_OPTIONS, etc.).</small>
+            </div>
+        </div>
+        <a href="{% url 'screenshot_security_settings' %}" class="btn btn-secondary me-2" target="_blank">
+            <i class="fas fa-external-link-alt"></i> Open Security Settings Page
+        </a>
+        <span class="text-muted small">Renders all security-relevant settings from settings.py in a formatted HTML page.</span>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 8 & 9 — Black Box Testing
+══════════════════════════════════════════════════════════ -->
+<div class="section-header">
+    <h5 class="mb-0"><i class="fas fa-flask"></i> Sections 8 &amp; 9 — Black Box Testing</h5>
+</div>
+
+<!-- Screenshot 14 -->
+<div class="card screenshot-card state-test">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+            <span class="screenshot-num">14</span>
+            <div>
+                <h6 class="mb-0">📷 Test Suite Execution Output <span class="badge bg-info">§8</span></h6>
+                <small class="text-muted">Show all 35 test methods running with "ok" status.</small>
+            </div>
+        </div>
+        <a href="{% url 'screenshot_test_results' %}" class="btn btn-info text-white me-2" target="_blank">
+            <i class="fas fa-external-link-alt"></i> Open Test Results Page (runs tests live)
+        </a>
+        <p class="text-muted small mb-1 mt-2">Or run this command in a terminal and screenshot the output:</p>
+        <div class="cmd-box">python3.12 manage.py test Secure_E_Learning_app --verbosity=2</div>
+    </div>
+</div>
+
+<!-- Screenshot 15 -->
+<div class="card screenshot-card state-test">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+            <span class="screenshot-num">15</span>
+            <div>
+                <h6 class="mb-0">📷 Final Test Suite Output — All Tests Passed <span class="badge bg-info">§9</span></h6>
+                <small class="text-muted">Show the "Ran 35 tests … OK" summary lines with zero failures.</small>
+            </div>
+        </div>
+        <a href="{% url 'screenshot_test_results' %}" class="btn btn-info text-white me-2" target="_blank">
+            <i class="fas fa-external-link-alt"></i> Open Test Results Page
+        </a>
+        <p class="text-muted small mb-1 mt-2">Scroll to the bottom of the test results page for the summary, or screenshot the terminal output from Screenshot 14 (scroll down).</p>
+        <div class="cmd-box">python3.12 manage.py test Secure_E_Learning_app --verbosity=2</div>
+    </div>
+</div>
+
+<!-- Summary table -->
+<div class="card mt-4">
+    <div class="card-header"><h5 class="mb-0"><i class="fas fa-list-ol"></i> Quick Reference — All 15 Screenshots</h5></div>
+    <div class="card-body p-0">
+        <table class="table table-hover table-sm mb-0">
+            <thead class="table-dark">
+                <tr><th>#</th><th>Screenshot</th><th>Section</th><th>Quick Link</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>1</td><td>XSS Rejection — Registration Form</td><td>§3.2</td><td><a href="{% url 'screenshot_demo_xss' %}">→ Open</a></td></tr>
+                <tr><td>2</td><td>Duplicate Email Rejection</td><td>§3.5</td><td><a href="{% url 'screenshot_demo_dup_email' %}">→ Open</a></td></tr>
+                <tr><td>3</td><td>Payment Form — Read-Only Fee Field</td><td>§3.7</td><td><a href="{% url 'screenshot_demo_payment' %}">→ Open</a></td></tr>
+                <tr><td>4</td><td>Access Denied Redirect</td><td>§4.3</td><td><a href="{% url 'trainer_dashboard' %}">→ Open (as student)</a></td></tr>
+                <tr><td>5</td><td>IDOR Prevention — 404 Response</td><td>§4.4</td><td><a href="{% url 'screenshot_demo_idor' %}">→ Open</a></td></tr>
+                <tr><td>6</td><td>Student Registration Form (blank)</td><td>§5</td><td><a href="{% url 'student_register' %}">→ Open</a></td></tr>
+                <tr><td>7</td><td>Successful Registration — Dashboard</td><td>§5</td><td><a href="{% url 'student_register' %}">→ Register &amp; redirect</a></td></tr>
+                <tr><td>8</td><td>Audit Log — Registration Entry</td><td>§5</td><td><a href="{% url 'manager_audit_logs' %}">→ Open</a></td></tr>
+                <tr><td>9</td><td>Payment Form — Pre-populated Fee</td><td>§6</td><td><a href="{% url 'screenshot_demo_payment' %}">→ Open</a></td></tr>
+                <tr><td>10</td><td>Successful Payment — Active Enrollment</td><td>§6</td><td><a href="{% url 'screenshot_demo_payment' %}">→ Pay &amp; redirect</a></td></tr>
+                <tr><td>11</td><td>Audit Log — Payment Entry</td><td>§6</td><td><a href="{% url 'manager_audit_logs' %}">→ Open</a></td></tr>
+                <tr><td>12</td><td>Manager Audit Log Dashboard</td><td>§7.1</td><td><a href="{% url 'manager_audit_logs' %}">→ Open</a></td></tr>
+                <tr><td>13</td><td>Django Settings — Security Config</td><td>§7.2</td><td><a href="{% url 'screenshot_security_settings' %}">→ Open</a></td></tr>
+                <tr><td>14</td><td>Test Suite Execution Output</td><td>§8</td><td><a href="{% url 'screenshot_test_results' %}">→ Open</a></td></tr>
+                <tr><td>15</td><td>Final Test Suite — All Passed</td><td>§9</td><td><a href="{% url 'screenshot_test_results' %}">→ Open</a></td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
